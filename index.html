@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>দৈনিক রিপোর্ট ব্যবস্থাপনা</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--tx:#1b2a22;--mu:#5d6d64;--pr:#0f7a4f;--prt:#fff;--bd:#d6e0da;--dg:#b3261e;--hd:#e6f0ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--card:#1b2620;--tx:#e8f0eb;--mu:#9bb0a4;--pr:#3fbf88;--prt:#06231a;--bd:#2f4036;--dg:#ff8a80;--hd:#24332b}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Noto Sans Bengali','Kalpurush',Vrinda,system-ui,sans-serif;font-size:15px;line-height:1.5}
+.w{max-width:1100px;margin:0 auto;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0}
+h1{font-size:19px;margin:0}h2{font-size:17px;margin:14px 0 8px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+button,.b{font:inherit;border:1px solid var(--pr);background:var(--pr);color:var(--prt);padding:7px 14px;border-radius:8px;cursor:pointer}
+button.o{background:transparent;color:var(--pr)}button.d{background:transparent;color:var(--dg);border-color:var(--dg)}button.s{padding:3px 9px;font-size:13px}
+nav button.on{background:var(--pr);color:var(--prt)}nav button:not(.on){background:transparent;color:var(--pr)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.st{text-align:center}.st b{display:block;font-size:30px;color:var(--pr)}
+label{display:block;font-size:13px;color:var(--mu);margin-bottom:2px}
+input,select{font:inherit;width:100%;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+input[type=checkbox]{width:20px;height:20px}
+.ck{display:flex;align-items:center;gap:8px;padding-top:20px}.ck label{margin:0;color:var(--tx);font-size:15px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--bd);padding:5px 7px;text-align:center;white-space:nowrap}th{background:var(--hd)}td.l{text-align:left}
+.hide{display:none}.tg{display:grid;grid-template-columns:1fr 150px;gap:6px;align-items:center;margin:4px 0}
+.t3{display:grid;grid-template-columns:1fr 150px 150px;gap:6px;margin:4px 0}
+.mu{color:var(--mu);font-size:13px}#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:8px;z-index:9}
+#pr{display:none;background:#fff;color:#000;padding:16px}#pr th{background:#eee}#pr td,#pr th{border-color:#555}
+body.printing .app{display:none}body.printing #pr{display:block}
+@media print{.np{display:none}#pr{padding:0}@page{size:A4 landscape;margin:10mm}}
+@media(max-width:600px){.t3{grid-template-columns:1fr}.tg{grid-template-columns:1fr}}
+</style></head><body>
+<div class="w app" id="app"></div>
+<div id="pr" class="w"></div><div id="toast" class="hide"></div>
+<script>
+const $=id=>document.getElementById(id);
+const bn=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=d=>d?bn(d.split('-').reverse().join('/')):'—';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const MN=['জানুয়ারী','ফেব্রুয়ারী','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const F=[['quran','কুরআন অধ্যয়ন','c','কুরআন'],['hadith','হাদিস অধ্যয়ন (সংখ্যা)','n','হাদিস'],['lit','ইসলামী সাহিত্য অধ্যয়ন (পৃষ্ঠা)','n','সাহিত্য'],['jamat','জামায়াতে নামাজ (ওয়াক্ত)','n','জামায়াত'],['dawat','দাওয়াতি টার্গেট সাক্ষাত','n','দাওয়াতি'],['rukon','সদস্য (রুকন) টার্গেট সাক্ষাত','n','রুকন'],['kormi','কর্মী যোগাযোগ','n','কর্মী'],['books','বই বিলি (টি)','n','বই'],['family','পারিবারিক বৈঠক','c','পারিবারিক'],['social','সামাজিক কাজ','c','সামাজিক'],['time','সময় দান (ঘন্টা)','n','সময়'],['safor','সফর সংখ্যা','n','সফর'],['keep','রিপোর্ট রাখা','c','রিপোর্ট'],['self','আত্মসমালোচনা','c','আত্মসমালোচনা']];
+const TT=[['d','দাওয়াতি টার্গেট',5,'dawat'],['k','কর্মী টার্গেট',4,'kormi'],['s','সদস্য (রুকন) টার্গেট',3,'rukon']];
+let S={members:[],targets:{},reports:[],adminPass:'admin123'},U=null,tab='dash',db=null,editR=null,editM=null,openR=false,openM=false,delK=null;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.remove('hide');setTimeout(()=>t.classList.add('hide'),2500)};
+const API='https://script.google.com/macros/s/AKfycbyDj7m11TM2p-4DzFujuO1AlSZFas2au8sonXhHy9E7SNXq2CInDi-ZUt9Hq_W_EE_r/exec';
+let CR=null,NAMES=[];
+async function api(a,x={}){
+  if(API.startsWith('PASTE')){toast('index.html এ Apps Script URL বসান');return null}
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({a,u:CR&&CR.u,p:CR&&CR.p,...x})});const j=await r.json();if(!j.ok){toast(j.err||'ত্রুটি');return null}return j}
+  catch(err){toast('সার্ভারে সংযোগ ব্যর্থ');return null}}
+async function load(){const j=await api('names');if(j)NAMES=j.names;render()}
+async function refresh(){const j=await api('data');if(j){S.members=j.members;S.reports=j.reports;S.targets=j.targets}render()}
+const mem=id=>S.members.find(m=>m.id==id)||{name:'(মুছে ফেলা)',mobile:'',branch:''};
+const scope=()=>U.admin?S.reports:S.reports.filter(r=>r.mid==U.id);
+const tgt=mid=>(S.targets[mid]=S.targets[mid]||{d:Array.from({length:5},()=>({n:'',e:'',c:''})),k:Array.from({length:4},()=>({n:'',e:'',c:''})),s:Array.from({length:3},()=>({n:'',e:'',c:''}))});
+const mopts=(sel,all)=>(all?'<option value="all">সকল সদস্য</option>':'<option value="">— নির্বাচন করুন —</option>')+S.members.map(m=>`<option value="${m.id}" ${m.id==sel?'selected':''}>${e(m.name)}</option>`).join('');
+function go(t){tab=t;delK=null;render()}
+function render(){
+  const A=$('app');
+  if(!U){A.innerHTML=`<header><h1>দৈনিক রিপোর্ট ব্যবস্থাপনা</h1></header><div class="card" style="max-width:380px;margin:30px auto"><h2>লগইন</h2><label>ইউজার</label><select id="lu"><option value="admin">এডমিন</option>${NAMES.map(m=>`<option value="${m.id}">${e(m.name)}</option>`).join('')}</select><label style="margin-top:8px">পাসওয়ার্ড</label><input id="lp" type="password" onkeydown="if(event.key=='Enter')login()"><p><button onclick="login()">লগইন</button></p></div>`;return}
+  const T=[['dash','ড্যাশবোর্ড'],['rep','রিপোর্ট'],...(U.admin?[['mem','সদস্য এন্ট্রি']]:[]),['tar','টার্গেট'],['prt','প্রিন্ট']];
+  A.innerHTML=`<header><h1>দৈনিক রিপোর্ট ব্যবস্থাপনা</h1><div><span class="mu">${U.admin?'এডমিন':e(U.name)}</span> <button class="o s" onclick="U=null;CR=null;S.members=[];S.reports=[];S.targets={};load()">লগআউট</button></div></header><nav>${T.map(([k,n])=>`<button class="${tab==k?'on':''}" onclick="go('${k}')">${n}</button>`).join('')}</nav><div id="v"></div>`;
+  $('v').innerHTML=({dash:vDash,rep:vRep,mem:vMem,tar:vTar,prt:vPrt})[tab]();
+  if(tab=='rep')onMem();if(tab=='tar')tFill();}
+async function login(){const u=$('lu').value;CR={u,p:$('lp').value};const j=await api('data');if(!j){CR=null;return}
+  S.members=j.members;S.reports=j.reports;S.targets=j.targets;
+  U=u=='admin'?{admin:true}:{admin:false,id:u,name:(NAMES.find(n=>n.id==u)||{}).name};tab='dash';render()}
+function vDash(){
+  const lim=new Date();lim.setDate(lim.getDate()-6);const L=lim.getFullYear()+'-'+String(lim.getMonth()+1).padStart(2,'0')+'-'+String(lim.getDate()).padStart(2,'0');
+  if(!U.admin){const R=scope(),ym=today().slice(0,7);const last=R.map(r=>r.date).sort().pop();
+    return `<div class="g"><div class="card st"><b>${bn(R.length)}</b>মোট রিপোর্ট</div><div class="card st"><b>${bn(R.filter(r=>r.date.startsWith(ym)).length)}</b>এ মাসের রিপোর্ট</div><div class="card st"><b style="font-size:20px">${fd(last)}</b>সর্বশেষ রিপোর্ট</div></div>`}
+  const rows=S.members.map(m=>{const rs=S.reports.filter(r=>r.mid==m.id);const last=rs.map(r=>r.date).sort().pop();return{m,last,reg:!!last&&last>=L}});
+  const reg=rows.filter(x=>x.reg).length;
+  return `<div class="g"><div class="card st"><b>${bn(rows.length)}</b>মোট সদস্য</div><div class="card st"><b>${bn(reg)}</b>নিয়মিত ব্যবহারকারী</div><div class="card st"><b>${bn(rows.length-reg)}</b>অনিয়মিত ব্যবহারকারী</div></div><p class="mu">নিয়মিত = গত ৭ দিনের মধ্যে অন্তত একটি রিপোর্ট দিয়েছেন।</p><div class="card tw"><table><tr><th>নাম</th><th>শাখা</th><th>সর্বশেষ রিপোর্ট</th><th>অবস্থা</th></tr>${rows.map(x=>`<tr><td class="l">${e(x.m.name)}</td><td>${e(x.m.branch)}</td><td>${fd(x.last)}</td><td>${x.reg?'নিয়মিত':'অনিয়মিত'}</td></tr>`).join('')||'<tr><td colspan="4">কোনো সদস্য নেই</td></tr>'}</table></div>`}
+function vRep(){
+  const R=[...scope()].sort((a,b)=>b.date.localeCompare(a.date));
+  return `<button onclick="openR=!openR;if(!openR)editR=null;render()">${openR?'ফরম বন্ধ করুন':'+ রিপোর্ট এন্ট্রি ফরম'}</button>
+  <div class="card ${openR?'':'hide'}" style="margin-top:10px"><div class="g">
+  <div><label>সদস্যর নাম</label>${U.admin?`<select id="r_m" onchange="onMem()">${mopts(editR&&S.reports.find(r=>r.id==editR).mid)}</select>`:`<input id="r_m" value="${U.id}" type="hidden"><input value="${e(U.name)}" disabled>`}</div>
+  <div><label>মোবাইল নং</label><input id="r_mob" disabled></div><div><label>শাখা</label><input id="r_br" disabled></div>
+  <div><label>তারিখ</label><input id="r_date" type="date" value="${today()}" onchange="recount()"></div>
+  ${F.map(([k,n,t])=>t=='c'?`<div class="ck"><input id="r_${k}" type="checkbox"><label for="r_${k}">${n}</label></div>`:`<div><label>${n}</label><input id="r_${k}" type="number" min="0" step="any" value="0"></div>`).join('')}
+  </div><div id="r_tg"></div><p><button onclick="saveR()">${editR?'আপডেট করুন':'সংরক্ষণ করুন'}</button> ${editR?'<button class="o" onclick="editR=null;render()">বাতিল</button>':''}</p></div>
+  <h2>দৈনিক রিপোর্ট এন্ট্রি তালিকা</h2><div class="card tw"><table><tr><th>তারিখ</th>${U.admin?'<th>নাম</th>':''}${F.map(f=>`<th>${f[3]}</th>`).join('')}<th>কাজ</th></tr>
+  ${R.map(r=>`<tr><td>${fd(r.date)}</td>${U.admin?`<td class="l">${e(mem(r.mid).name)}</td>`:''}${F.map(([k,,t])=>`<td>${t=='c'?(r[k]?'✓':'–'):bn(r[k]||0)}</td>`).join('')}<td><button class="s o" onclick="editRep('${r.id}')">এডিট</button> <button class="s d" onclick="del('r','${r.id}')">${delK=='r'+r.id?'নিশ্চিত?':'ডিলেট'}</button></td></tr>`).join('')||`<tr><td colspan="20">কোনো এন্ট্রি নেই</td></tr>`}</table></div>`}
+function onMem(){
+  const mid=$('r_m').value,m=S.members.find(x=>x.id==mid);
+  $('r_mob').value=m?bn(m.mobile):'';$('r_br').value=m?m.branch:'';
+  const box=$('r_tg');if(!m){box.innerHTML='';return}
+  const T=tgt(mid);
+  box.innerHTML=TT.map(([t,n])=>{const rows=T[t].map((x,i)=>x.n?`<div class="tg"><div>${e(x.n)} <span class="mu">(যোগাযোগ: ${fd(x.c)})</span></div><input type="date" id="tg_${t}_${i}" onchange="recount()"></div>`:'').join('');
+    return `<h2>${n} — সাক্ষাতের তারিখ দিন</h2>${rows||'<p class="mu">কোনো চলমান টার্গেট নেই</p>'}`}).join('')}
+function recount(){const d=$('r_date').value;
+  TT.forEach(([t,,c,k])=>{let any=false,n=0;for(let i=0;i<c;i++){const el=$(`tg_${t}_${i}`);if(el&&el.value){any=true;if(el.value==d)n++}}if(any)$('r_'+k).value=n})}
+function editRep(id){const r=S.reports.find(x=>x.id==id);editR=id;openR=true;render();
+  $('r_m').value=r.mid;onMem();$('r_date').value=r.date;F.forEach(([k,,t])=>{if(t=='c')$('r_'+k).checked=!!r[k];else $('r_'+k).value=r[k]||0});window.scrollTo(0,0)}
+async function saveR(){
+  const mid=$('r_m').value,date=$('r_date').value;if(!mid)return toast('সদস্য নির্বাচন করুন');if(!date)return toast('তারিখ দিন');
+  const r={id:editR||uid(),mid,date};F.forEach(([k,,t])=>r[k]=t=='c'?$('r_'+k).checked:(+$('r_'+k).value||0));
+  const T=tgt(mid),tc=[];
+  TT.forEach(([t,,c,k])=>T[t].forEach((x,i)=>{const el=$(`tg_${t}_${i}`);if(el&&el.value){x.c=el.value;tc.push([t,k,el.value])}}));
+  const reps=[r];
+  tc.forEach(([t,k,d])=>{if(d==date)return;const o=S.reports.find(q=>q.mid==mid&&q.date==d&&q.id!=r.id);if(o){o[k]=T[t].filter(x=>x.c==d).length;reps.push(o)}});
+  if(!await api('saveReports',{reps,mid,T}))return;
+  editR=null;openR=false;toast('রিপোর্ট সংরক্ষিত হয়েছে');await refresh()}
+function del(k,id){if(delK!=k+id){delK=k+id;render();return}delK=null;
+  api(k=='r'?'delReport':'delMember',{id}).then(refresh)}
+function vMem(){
+  const m=editM&&S.members.find(x=>x.id==editM)||{};
+  return `<button onclick="openM=!openM;if(!openM)editM=null;render()">${openM?'ফরম বন্ধ করুন':'+ সদস্য এন্ট্রি ফরম'}</button>
+  <div class="card ${openM?'':'hide'}" style="margin-top:10px"><div class="g"><div><label>নাম</label><input id="m_n" value="${e(m.name)}"></div><div><label>মোবাইল নং</label><input id="m_p" inputmode="numeric" value="${e(m.mobile)}"></div><div><label>শাখা</label><input id="m_b" value="${e(m.branch)}"></div><div><label>লগইন পাসওয়ার্ড</label><input id="m_w" value="${e(m.pass)}"></div></div>
+  <p><button onclick="saveM()">${editM?'আপডেট করুন':'সংরক্ষণ করুন'}</button> ${editM?'<button class="o" onclick="editM=null;render()">বাতিল</button>':''}</p></div>
+  <h2>সকল সদস্য</h2><div class="card tw"><table><tr><th>নাম</th><th>মোবাইল</th><th>শাখা</th><th>পাসওয়ার্ড</th><th>কাজ</th></tr>${S.members.map(m=>`<tr><td class="l">${e(m.name)}</td><td>${bn(e(m.mobile))}</td><td>${e(m.branch)}</td><td>${e(m.pass)}</td><td><button class="s o" onclick="editM='${m.id}';openM=true;render();window.scrollTo(0,0)">এডিট</button> <button class="s d" onclick="del('m','${m.id}')">${delK=='m'+m.id?'নিশ্চিত? (সব তথ্য মুছবে)':'ডিলেট'}</button></td></tr>`).join('')||'<tr><td colspan="5">কোনো সদস্য নেই</td></tr>'}</table></div>
+  <div class="card"><label>এডমিন পাসওয়ার্ড পরিবর্তন</label><div class="tg"><input id="ap" placeholder="নতুন পাসওয়ার্ড"><button onclick="{const np=$('ap').value;if(np)api('adminPass',{np}).then(j=>{if(j){CR.p=np;toast('পরিবর্তিত হয়েছে');$('ap').value=''}})}">পরিবর্তন</button></div></div>`}
+async function saveM(){
+  let n=$('m_n').value.trim(),p=$('m_p').value.trim().replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)),w=$('m_w').value.trim();
+  if(!n||!w)return toast('নাম ও পাসওয়ার্ড দিন');if(p&&!p.startsWith('0'))p='0'+p;
+  const o={id:editM||uid(),name:n,mobile:p,branch:$('m_b').value.trim(),pass:w};
+  if(!await api('saveMember',{m:o}))return;editM=null;openM=false;toast('সংরক্ষিত হয়েছে');await refresh()}
+function vTar(){
+  const all=Object.keys(S.targets).filter(id=>U.admin||id==U.id);
+  return `<div class="card"><div class="g"><div><label>সদস্যর নাম</label>${U.admin?`<select id="t_m" onchange="tFill()">${mopts('')}</select>`:`<input id="t_m" type="hidden" value="${U.id}"><input value="${e(U.name)}" disabled>`}</div><div><label>মোবাইল নং</label><input id="t_mob" disabled></div><div><label>শাখা</label><input id="t_br" disabled></div></div><div id="t_rows"></div><p><button onclick="saveT()">টার্গেট সংরক্ষণ</button></p></div>
+  <h2>টার্গেট তালিকা</h2><div class="card tw"><table><tr><th>সদস্য</th><th>ধরন</th><th>নাম</th><th>টার্গেটভুক্তির তারিখ</th><th>যোগাযোগের তারিখ</th></tr>${all.map(id=>TT.map(([t,n])=>tgt(id)[t].filter(x=>x.n).map(x=>`<tr><td class="l">${e(mem(id).name)}</td><td>${n}</td><td class="l">${e(x.n)}</td><td>${fd(x.e)}</td><td>${fd(x.c)}</td></tr>`).join('')).join('')).join('')||'<tr><td colspan="5">কোনো টার্গেট নেই</td></tr>'}</table></div>`}
+function tFill(){
+  const mid=$('t_m').value,m=S.members.find(x=>x.id==mid);$('t_mob').value=m?bn(m.mobile):'';$('t_br').value=m?m.branch:'';
+  if(!m){$('t_rows').innerHTML='';return}const T=tgt(mid);
+  $('t_rows').innerHTML=TT.map(([t,n])=>`<h2>${n} (${bn(T[t].length)} জন)</h2>`+T[t].map((x,i)=>`<div class="t3"><input id="tn_${t}_${i}" placeholder="${bn(i+1)}. নাম" value="${e(x.n)}"><input type="date" id="te_${t}_${i}" value="${x.e}" title="টার্গেটভুক্তকরণের তারিখ"><input type="date" id="tc_${t}_${i}" value="${x.c}" title="যোগাযোগের তারিখ"></div>`).join('')).join('')+'<p class="mu">ডান থেকে: যোগাযোগের তারিখ · টার্গেটভুক্তকরণের তারিখ · নাম</p>'}
+async function saveT(){const mid=$('t_m').value;if(!mid)return toast('সদস্য নির্বাচন করুন');const T=tgt(mid);
+  TT.forEach(([t])=>T[t].forEach((x,i)=>{x.n=$(`tn_${t}_${i}`).value.trim();x.e=$(`te_${t}_${i}`).value;x.c=$(`tc_${t}_${i}`).value}));
+  if(!await api('saveTargets',{mid,T}))return;toast('টার্গেট সংরক্ষিত হয়েছে');await refresh();$('t_m').value=mid;tFill()}
+function vPrt(){const y=new Date().getFullYear();
+  return `<div class="card"><div class="g"><div><label>ধরন</label><select id="p_t"><option value="m">মাসিক</option><option value="q">ত্রৈমাসিক (জানুয়ারী–মার্চ)</option><option value="h">ষান্মাসিক (জানুয়ারী–জুন)</option><option value="n">নয় মাসিক (জানুয়ারী–সেপ্টেম্বর)</option><option value="y">বার্ষিক (জানুয়ারী–ডিসেম্বর)</option></select></div>
+  <div><label>মাস (মাসিকের জন্য)</label><select id="p_m">${MN.map((n,i)=>`<option value="${i}" ${i==new Date().getMonth()?'selected':''}>${n}</option>`).join('')}</select></div>
+  <div><label>বছর</label><input id="p_y" type="number" value="${y}"></div>
+  ${U.admin?`<div><label>সদস্য</label><select id="p_s">${mopts('',true)}</select></div>`:''}</div><p><button onclick="doPrint()">প্রিন্ট প্রিভিউ</button></p></div>`}
+function doPrint(){
+  const t=$('p_t').value,y=$('p_y').value,mo=+$('p_m').value,mid=U.admin?$('p_s').value:U.id;
+  const rg={m:[mo,mo],q:[0,2],h:[0,5],n:[0,8],y:[0,11]}[t],lab={m:MN[mo]+' '+bn(y),q:'জানুয়ারী–মার্চ '+bn(y),h:'জানুয়ারী–জুন '+bn(y),n:'জানুয়ারী–সেপ্টেম্বর '+bn(y),y:'জানুয়ারী–ডিসেম্বর '+bn(y)}[t];
+  const rs=S.reports.filter(r=>{const mm=+r.date.slice(5,7)-1;return (mid=='all'||r.mid==mid)&&r.date.slice(0,4)==y&&mm>=rg[0]&&mm<=rg[1]});
+  const key=r=>mid=='all'?r.mid:t=='m'?r.date:r.date.slice(0,7);const G={};rs.forEach(r=>(G[key(r)]=G[key(r)]||[]).push(r));
+  const ks=Object.keys(G).sort(),sum=(a,k)=>a.reduce((s,r)=>s+(+r[k]||0),0);
+  const lb=k=>mid=='all'?e(mem(k).name):t=='m'?fd(k):MN[+k.slice(5)-1]+' '+bn(k.slice(0,4));
+  const m=mid!='all'&&mem(mid);
+  $('pr').innerHTML=`<div class="np"><button onclick="document.body.classList.remove('printing')">← ফিরে যান</button> <button onclick="window.print()">প্রিন্ট করুন</button></div>
+  <h2 style="text-align:center">দৈনিক রিপোর্ট সারসংক্ষেপ — ${lab}</h2>${m?`<p>নাম: <b>${e(m.name)}</b> · মোবাইল: ${bn(m.mobile)} · শাখা: ${e(m.branch)}</p>`:'<p>সকল সদস্য</p>'}
+  <div class="tw"><table><tr><th>${mid=='all'?'সদস্য':t=='m'?'তারিখ':'মাস'}</th>${F.map(f=>`<th>${f[3]}</th>`).join('')}</tr>
+  ${ks.map(k=>`<tr><td class="l">${lb(k)}</td>${F.map(([c])=>`<td>${bn(Math.round(sum(G[k],c)*100)/100)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="15">কোনো তথ্য নেই</td></tr>'}
+  <tr><th>মোট</th>${F.map(([c])=>`<th>${bn(Math.round(sum(rs,c)*100)/100)}</th>`).join('')}</tr></table></div>
+  <p class="mu">টিক চিহ্নযুক্ত বিষয়ে সংখ্যা = যত দিন করা হয়েছে।</p>`;
+  document.body.classList.add('printing');window.scrollTo(0,0)}
+load();
+</script></body></html>
