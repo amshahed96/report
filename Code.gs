@@ -3,7 +3,7 @@ const FIELDS=['quran','hadith','lit','jamat','dawat','ktar','rukon','kormi','boo
 const BOOL=['quran','family','social','keep','self'];
 const WF=['grp','soh','kb','rb','ek'];
 const SH={Members:['id','name','mobile','branch','pass','duty'],
-  Reports:['id','mid','name','date'].concat(FIELDS,['cdate','cname','ctext']),
+  Reports:['id','mid','name','date'].concat(FIELDS,['cdate','cname','ctext','mcm']),
   Comments:['id','mid','date','name','text'],
   MyWork:['id','mid','name','date'].concat(WF),
   Targets:['mid','type','idx','name','enroll','contact'],
@@ -36,7 +36,7 @@ function put(n,list){
     rg.setValues(list.map(o=>h.map(k=>o[k]==null?'':String(o[k]))))}}
 const out=o=>ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 const adminPass=()=>PropertiesService.getScriptProperties().getProperty('AP')||'admin123';
-const toRep=(o,wm)=>{const r={id:o.id,mid:o.mid,date:o.date},w=wm[o.id]||{};WF.forEach(k=>r[k]=Number(w[k])||0);['cdate','cname','ctext'].forEach(k=>r[k]=o[k]||'');FIELDS.forEach(k=>r[k]=BOOL.includes(k)?o[k]=='1':Number(o[k])||0);return r};
+const toRep=(o,wm)=>{const r={id:o.id,mid:o.mid,date:o.date},w=wm[o.id]||{};WF.forEach(k=>r[k]=Number(w[k])||0);['cdate','cname','ctext'].forEach(k=>r[k]=o[k]||'');r.mcm=o.mcm||'';FIELDS.forEach(k=>r[k]=BOOL.includes(k)?o[k]=='1':Number(o[k])||0);return r};
 
 function doGet(){return out({ok:true,msg:'চালু আছে'})}
 function doPost(e){
@@ -72,7 +72,7 @@ function handle(q){
     const list=rows('Reports'),wl=rows('MyWork');
     (q.reps||[]).forEach(x=>{if(!mine(x.mid))return;
       const o={id:x.id,mid:x.mid,name:names[x.mid]||'',date:x.date};
-      FIELDS.forEach(k=>o[k]=BOOL.includes(k)?(x[k]?1:0):(Number(x[k])||0));WF.forEach(k=>o[k]=Number(x[k])||0);const old=list.find(r=>r.id==o.id);['cdate','cname','ctext'].forEach(k=>o[k]=old?old[k]||'':'');
+      FIELDS.forEach(k=>o[k]=BOOL.includes(k)?(x[k]?1:0):(Number(x[k])||0));WF.forEach(k=>o[k]=Number(x[k])||0);const old=list.find(r=>r.id==o.id);['cdate','cname','ctext'].forEach(k=>o[k]=old?old[k]||'':'');o.mcm=x.mcm||'';
       const i=list.findIndex(r=>r.id==o.id);if(i>=0)list[i]=o;else list.push(o);const j=wl.findIndex(r=>r.id==o.id);if(j>=0)wl[j]=o;else wl.push(o)});
     put('Reports',list);put('MyWork',wl);
     if(q.T&&mine(q.mid))saveTargets(q.mid,q.T);
