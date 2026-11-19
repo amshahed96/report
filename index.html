@@ -32,6 +32,7 @@ body.printing .app{display:none}body.printing #pr{display:block}
 @media print{.np{display:none}#pr{padding:0}}
 @media(max-width:600px){.t3{grid-template-columns:1fr}.tg{grid-template-columns:1fr}}
 .ic{font-size:24px;line-height:1;padding:4px 12px;background:transparent;color:var(--tx);border:1px solid var(--bd)}
+@media (max-width:700px),(pointer:coarse){.ic .d{display:none}}@media (min-width:701px) and (pointer:fine){.ic .m{display:none}}
 #dr{position:fixed;inset:0;z-index:20}.ov{position:absolute;inset:0;background:#0006}
 aside{position:absolute;top:0;bottom:0;left:0;width:250px;max-width:80%;background:var(--card);padding:calc(16px + env(safe-area-inset-top,0px)) 12px 16px;display:flex;flex-direction:column;gap:6px;overflow:auto}
 .mi{text-align:left;background:transparent;color:var(--tx);border:0;font-size:16px}.mi.on{background:var(--hd);color:var(--pr);font-weight:700}
@@ -39,16 +40,16 @@ aside{position:absolute;top:0;bottom:0;left:0;width:250px;max-width:80%;backgrou
 #pr table{font-size:12.5px}
 textarea{width:100%;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
 .wr{background:#fff4d6;color:#5a3d00;border:1px solid #e0b100;border-radius:10px;padding:8px 12px;margin-bottom:10px}.wr ul{margin:4px 0 0;padding-left:20px}
-#pr{overflow-x:auto}.pg{display:flex;gap:6mm;min-width:277mm;page-break-after:always;font-size:11px}.pg.last{page-break-after:auto}.pl,.pr2{width:50%}
-#pr .dt{font-size:8.5px;width:100%;table-layout:fixed}#pr .dt td,#pr .dt th{padding:0 1px;line-height:1.1;height:4.3mm;overflow:hidden}
+#pr{overflow-x:auto}.pg{display:grid;grid-template-columns:1fr 1fr;column-gap:25.4mm;row-gap:2mm;min-width:277mm;page-break-after:always;font-size:11px}.pg.last{page-break-after:auto}.pl,.pr2,.hl,.hr{min-width:0}.hr{font-size:10px;line-height:1.4}
+#pr .dt{font-size:8px;width:100%;table-layout:fixed}#pr .dt td,#pr .dt th{padding:0 1px;line-height:1;height:3.6mm;overflow:hidden}
 #pr .dt th.v{height:32mm;padding:1px;writing-mode:vertical-rl;text-align:left;vertical-align:middle;white-space:nowrap}#pr .dt th.v div{transform:rotate(180deg);margin:auto;white-space:nowrap}
 #pr .dt td.cm{text-align:left;font-size:7px;white-space:nowrap;text-overflow:ellipsis}#pr .tt td{font-weight:700;background:#fff}
 #pr .tb{table-layout:auto;font-size:9.5px;margin-bottom:3mm}#pr .tb td,#pr .tb th{height:5.5mm}
 .lg{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto;background:linear-gradient(145deg,#0a5a3a 0%,#12935f 55%,#7fd4aa 100%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lg{background:linear-gradient(145deg,#06150f 0%,#0d3a28 60%,#14553b 100%)}}
 .lc{width:100%;max-width:400px;background:var(--card);border-radius:20px;padding:30px 26px 22px;box-shadow:0 20px 50px #0004;text-align:center;margin:auto}
-.lo{width:84px;height:84px;border-radius:50%;margin:-72px auto 12px;background:var(--card);border:4px solid var(--card);box-shadow:0 6px 18px #0003;display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden}
-.lo img{width:100%;height:100%;object-fit:contain}
+.lo{width:120px;height:120px;border-radius:16px;margin:0 auto 14px;background:var(--card);border:3px solid var(--pr);display:flex;align-items:center;justify-content:center;font-size:56px;overflow:hidden}
+.lo img{width:100%;height:100%;object-fit:cover;display:blockobject-fit:contain}
 .lc h1{font-size:22px;margin:0 0 2px}.lc .sb{color:var(--mu);font-size:13.5px;margin-bottom:20px}
 .lc form{text-align:left}.lc label{font-weight:600;color:var(--tx);margin:12px 0 5px}
 .f{position:relative}.f i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-style:normal;opacity:.7}
@@ -104,8 +105,8 @@ function render(){
   <form onsubmit="event.preventDefault();login()"><label for="lu">ইউজার</label><div class="f"><i>👤</i><select id="lu"><option value="admin">এডমিন</option>${NAMES.map(m=>`<option value="${m.id}">${e(m.name)}</option>`).join('')}</select></div>
   <label for="lp">পাসওয়ার্ড</label><div class="f"><i>🔒</i><input id="lp" type="password" placeholder="পাসওয়ার্ড লিখুন" autocomplete="current-password"><button type="button" class="eye" aria-label="দেখুন" onclick="const p=$('lp');p.type=p.type=='password'?'text':'password'">👁</button></div>
   <button id="lb" class="lb" type="submit">লগইন করুন</button></form><div class="ft">নিরাপদ লগইন · শুধু অনুমোদিত সদস্যদের জন্য</div></div></div>`;return}
-  const M=[['dash','ড্যাশবোর্ড'],['rep','রিপোর্ট'],...(U.admin?[['mem','সদস্য এন্ট্রি']]:[]),['tar','টার্গেট'],['prt','প্রিন্ট'],['det','রিপোর্ট ডিটেইলস'],...(U.admin?[['set','ব্যবস্থাপনা']]:[])];
-  A.innerHTML=`<header><h1>${hd()}</h1><button class="ic" onclick="toggleM()" aria-label="মেনু">⋮</button></header><div id="dr" class="hide"><div class="ov" onclick="toggleM()"></div><aside><b>${U.admin?'এডমিন':e(U.name)}</b>${M.map(([k,n])=>`<button class="mi ${tab==k?'on':''}" onclick="go('${k}')">${n}</button>`).join('')}<button class="mi" onclick="logout()">লগআউট</button></aside></div><div id="v"></div>`;
+  const M=[['dash','ড্যাশবোর্ড'],['rep','রিপোর্ট'],...(U.admin?[['mem','সদস্য এন্ট্রি']]:[]),['tar','টার্গেট'],['prt','রিপোর্ট প্রিন্ট'],['det','রিপোর্ট ডিটেইলস'],...(U.admin?[['set','ব্যবস্থাপনা']]:[])];
+  A.innerHTML=`<header style="justify-content:flex-start;gap:10px"><button class="ic" onclick="toggleM()" aria-label="মেনু"><span class="d">☰</span><span class="m">⋮</span></button><h1>${hd()}</h1></header><div id="dr" class="hide"><div class="ov" onclick="toggleM()"></div><aside><b>${U.admin?'এডমিন':e(U.name)}</b>${M.map(([k,n])=>`<button class="mi ${tab==k?'on':''}" onclick="go('${k}')">${n}</button>`).join('')}<button class="mi" onclick="logout()">লগআউট</button></aside></div><div id="v"></div>`;
   $('v').innerHTML=({dash:vDash,rep:vRep,mem:vMem,tar:vTar,prt:vPrt,det:vDet,set:vSet})[tab]();
   if(tab=='rep'){if(U.admin){aList();aPanel()}else onMem()}if(tab=='tar'){tFill();tList()}}
 async function login(){const b=$('lb');b.disabled=true;b.textContent='অপেক্ষা করুন…';const u=$('lu').value;CR={u,p:$('lp').value};const j=await api('data');if(!j){CR=null;b.disabled=false;b.textContent='লগইন করুন';return}
@@ -120,7 +121,7 @@ function vDash(){
   return `<div class="g"><div class="card st"><b>${bn(rows.length)}</b>মোট সদস্য</div><div class="card st"><b>${bn(reg)}</b>নিয়মিত ব্যবহারকারী</div><div class="card st"><b>${bn(rows.length-reg)}</b>অনিয়মিত ব্যবহারকারী</div></div><p class="mu">নিয়মিত = গত ৭ দিনের মধ্যে অন্তত একটি রিপোর্ট দিয়েছেন।</p><div class="card tw"><table><tr><th>নাম</th><th>শাখা</th><th>সর্বশেষ রিপোর্ট</th><th>অবস্থা</th></tr>${rows.map(x=>`<tr><td class="l">${e(x.m.name)}</td><td>${e(x.m.branch)}</td><td>${fd(x.last)}</td><td>${x.reg?'নিয়মিত':'অনিয়মিত'}</td></tr>`).join('')||'<tr><td colspan="4">কোনো সদস্য নেই</td></tr>'}</table></div>`}
 function vRep(){
   if(U.admin)return vRepA();
-  const R=[...scope()].sort((a,b)=>b.date.localeCompare(a.date));
+  const R=[...scope()];
   return `<button onclick="openR=!openR;if(!openR)editR=null;render()">${openR?'ফরম বন্ধ করুন':'+ রিপোর্ট এন্ট্রি ফরম'}</button>
   <div class="card ${openR?'':'hide'}" style="margin-top:10px"><div id="r_warn"></div><div class="g">
   <div><label>সদস্যর নাম</label>${U.admin?`<select id="r_m" onchange="onMem()">${mopts(editR&&S.reports.find(r=>r.id==editR).mid)}</select>`:`<input id="r_m" value="${U.id}" type="hidden"><input value="${e(U.name)}" disabled>`}</div>
@@ -198,18 +199,18 @@ function doPrint(){
   const PR=[...F.map(f=>[f[0],f[1]]),...W.map(w=>[w[0],w[1]])];const cl=S.reports.filter(r=>ids.includes(r.mid)&&r.ctext&&(r.cdate||r.date).startsWith(y)&&ms.includes(+(r.cdate||r.date).slice(5,7)-1)).sort((p,q)=>(p.cdate||p.date).localeCompare(q.cdate||q.date)),cm=cl.map(r=>{const d=r.cdate||r.date;return `${bn(+d.slice(8))}/${bn(+d.slice(5,7))}: ${e(r.ctext)}${r.cname?' — '+e(r.cname):''}`}).join('<br>');
   const rows=PR.map(([k,n],i)=>{const vs=ms.map(x=>v(k,x));return `<tr><td>${bn(i+1)}</td><td class="l">${n}</td>${vs.map(x=>`<td>${nf(x)}</td>`).join('')}${ms.length>1?`<td><b>${nf(vs.reduce((s,x)=>s+x,0))}</b></td>`:''}${i==0?`<td rowspan="${PR.length}" class="l" style="vertical-align:top;font-size:11px"></td>`:''}</tr>`}).join('');
   $('pr').innerHTML=`<div class="np"><button onclick="document.body.classList.remove('printing')">← ফিরে যান</button> <button onclick="window.print()">প্রিন্ট করুন</button></div>
-  <div style="display:flex;align-items:center;justify-content:center;gap:12px">${c.logo?`<img src="${c.logo}" style="height:64px">`:''}<div style="font-size:22px;font-weight:700">${e(c.org)}</div></div>
+  <div style="text-align:center;font-size:22px;font-weight:700">${e(c.org)}</div>
   <div style="text-align:center;margin:3px 0 8px">${e(c.addr)}</div>
   <div style="text-align:center;margin-bottom:10px"><span style="display:inline-block;border:1.5px solid #000;border-radius:8px;padding:5px 26px;font-weight:700;font-size:16px">${e(c.title||'দৈনিক রিপোর্ট সারসংক্ষেপ')}</span></div>
   <table style="margin-bottom:8px"><tr><td class="l" style="width:50%">নাম: <b>${m?e(m.name):'সকল সদস্য'}</b></td><td class="l">শাখা: <b>${m?e(m.branch):'—'}</b></td></tr></table>
-  <table style="font-size:${ms.length>6?10:12.5}px"><tr><th style="width:38px">ক্রম</th><th>বিবরণ</th>${ms.map(i=>`<th>${MN[i]}<br>${bn(y)}</th>`).join('')}${ms.length>1?'<th>মোট</th>':''}<th style="width:24%">মন্তব্য</th></tr>${rows}<tr><td colspan="2" class="l"><b>বর্তমান দায়িত্ব</b></td><td colspan="${ms.length+(ms.length>1?1:0)+1}" class="l">${m?e(m.duty||''):'—'}</td></tr></table>
+  <table style="font-size:${ms.length>6?10:12.5}px"><tr><th style="width:38px">ক্রম</th><th>বিবরণ</th>${ms.map(i=>`<th>${MN[i]}<br>${bn(y)}</th>`).join('')}${ms.length>1?'<th>মোট</th>':''}<th style="width:9%">মন্তব্য</th></tr>${rows}</table><table style="margin-top:-1px"><tr><td class="l" style="width:1%;white-space:nowrap"><b>বর্তমান দায়িত্ব</b></td><td class="l">${m?e(m.duty||''):'—'}</td></tr></table>
   <div style="text-align:right;margin-top:50px;line-height:2.2">স্বাক্ষর: ....................................<br>তারিখ: ....................................</div>`;
   $('pg').textContent='@page{size:A4 portrait;margin:12mm}';document.body.classList.add('printing');window.scrollTo(0,0)}
 function vSet(){const c=S.cfg||{};
-  return `<div class="card"><div class="g"><div><label>সংগঠনের নাম</label><input id="s_o" value="${e(c.org)}"></div><div><label>ঠিকানা</label><input id="s_a" value="${e(c.addr)}"></div><div><label>শিরোনাম</label><input id="s_t" value="${e(c.title)}"></div><div><label>লোগো</label><input type="file" accept="image/*" onchange="logoPick(this)"><img id="s_img" src="${c.logo||''}" style="height:60px;margin-top:6px;${c.logo?'':'display:none'}"></div></div><p><button onclick="saveS()">সংরক্ষণ</button></p></div>`}
+  return `<div class="card" style="max-width:560px"><div style="display:grid;gap:12px"><div><label>সংগঠনের নাম</label><input id="s_o" value="${e(c.org)}"></div><div><label>ঠিকানা</label><input id="s_a" value="${e(c.addr)}"></div><div><label>শিরোনাম</label><input id="s_t" value="${e(c.title)}"></div><div><label>প্রয়োজনীয় নোট (রিপোর্ট ডিটেইলসের ডান পাশে ছাপা হবে)</label><textarea id="s_n" rows="4">${e(c.note)}</textarea></div><div><label>লোগো</label><input type="file" accept="image/*" onchange="logoPick(this)"><img id="s_img" src="${c.logo||''}" style="height:60px;margin-top:6px;${c.logo?'':'display:none'}"></div></div><p><button onclick="saveS()">সংরক্ষণ</button></p></div>`}
 let LG=null;
 function logoPick(i){const f=i.files[0];if(!f)return;const R=new FileReader();R.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,128/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);LG=c.toDataURL('image/png');$('s_img').src=LG;$('s_img').style.display='block'};im.src=R.result};R.readAsDataURL(f)}
-async function saveS(){const c={org:$('s_o').value.trim(),addr:$('s_a').value.trim(),title:$('s_t').value.trim(),logo:LG??(S.cfg.logo||'')};
+async function saveS(){const c={org:$('s_o').value.trim(),addr:$('s_a').value.trim(),title:$('s_t').value.trim(),note:$('s_n').value.trim(),logo:LG??(S.cfg.logo||'')};
   if(!await api('saveSettings',{cfg:c}))return;S.cfg=c;toast('সংরক্ষিত হয়েছে');render()}
 function vDet(){const y=new Date().getFullYear();
   return `<div class="card"><div class="g"><div><label>ধরন</label><select id="d_t"><option value="m">মাসিক</option><option value="q">ত্রৈমাসিক (জানুয়ারী–মার্চ)</option><option value="h">ষান্মাসিক (জানুয়ারী–জুন)</option><option value="n">নয় মাসিক (জানুয়ারী–সেপ্টেম্বর)</option><option value="y">বার্ষিক (জানুয়ারী–ডিসেম্বর)</option></select></div>
@@ -230,14 +231,14 @@ function mpage(mid,y,i,more){
     const cells=cols.map(([k,,ty],j)=>{const v=AUTO[k]?cnt(mid,dt,AUTO[k]):rr.reduce((x,r)=>x+(+r[k]||0),0);tot[j]+=v;return `<td>${v?(ty=='c'?'✓':nf(v)):''}</td>`}).join('');
     body.push(`<tr><td>${bn(d)}</td>${cells}<td class="cm">${cmts.filter(r=>(r.cdate||r.date)==dt).map(r=>e(r.ctext)).join('; ')}</td></tr>`)}
   const tb=TT.map(([t,n,k])=>`<table class="dt tb"><tr><th colspan="4">${n}</th></tr><tr><th style="width:9%">ক্রম</th><th>নাম</th><th>টার্গেটভুক্তির তারিখ</th><th>যোগাযোগের তারিখ</th></tr>${Array.from({length:k},(_,j)=>{const x=TS(mid,t)[j]||{};return `<tr><td>${bn(j+1)}</td><td class="l">${e(x.n)}</td><td>${x.n?fd(x.e):''}</td><td class="l">${x.n?dys(x,ym):''}</td></tr>`}).join('')}</table>`).join('');
-  return `<div class="pg${more?'':' last'}"><div class="pl"><table style="margin-bottom:2mm"><tr><th>মাস</th><td>${MN[i]}</td><th>বছর</th><td>${bn(y)}</td></tr></table>
-  <table class="dt"><colgroup><col style="width:6.5mm">${cols.map(()=>'<col>').join('')}<col style="width:24mm"></colgroup><tr><th>তারিখ</th>${cols.map(c=>`<th class="v"><div>${c[1]}</div></th>`).join('')}<th>মন্তব্য</th></tr>${body.join('')}<tr class="tt"><td>মোট</td>${tot.map(v=>`<td>${nf(v)}</td>`).join('')}<td></td></tr></table></div>
-  <div class="pr2"><div style="text-align:center;font-weight:700;font-size:14px">${e(c.org)}</div><div style="text-align:center;margin-bottom:2mm">${e(c.title||'')}</div>
-  <div style="margin-bottom:3mm">নাম: <b>${e(m.name)}</b> · শাখা: <b>${e(m.branch)}</b> · বর্তমান দায়িত্ব: <b>${e(m.duty||'')}</b></div>${tb}
+  const note=c.note||'মাসিক ন্যূনতম লক্ষ্য: '+Object.values(TGT).map(([n,t,u])=>`${n} ${bn(t)} ${u}`).join(', ')+'।';
+  return `<div class="pg${more?'':' last'}"><div class="hl"><div style="font-weight:700;font-size:14px">${e(c.org)}</div><div style="font-weight:700">${e(c.title||'')}</div></div><div class="hr"><b>প্রয়োজনীয় নোট:</b> ${e(note)}</div><div class="pl"><table style="margin-bottom:2mm"><tr><th>নাম</th><td class="l">${e(m.name)}</td><th>মাস</th><td>${MN[i]}</td><th>বছর</th><td>${bn(y)}</td></tr></table>
+  <table class="dt"><colgroup><col style="width:6.5mm">${cols.map(()=>'<col>').join('')}<col style="width:20mm"></colgroup><tr><th>তারিখ</th>${cols.map(c=>`<th class="v"><div>${c[1]}</div></th>`).join('')}<th>মন্তব্য</th></tr>${body.join('')}<tr class="tt"><td>মোট</td>${tot.map(v=>`<td>${nf(v)}</td>`).join('')}<td></td></tr></table></div>
+  <div class="pr2">${tb}
   <div style="text-align:right;margin:5mm 0">স্বাক্ষর: ......................... &nbsp; তারিখ: .........................</div>
   <table class="dt tb"><tr><th colspan="3">দায়িত্বশীলের মন্তব্য</th></tr><tr><th style="width:14%">তারিখ</th><th style="width:26%">দায়িত্বশীল</th><th>মন্তব্য</th></tr>${cmts.map(r=>{const d=r.cdate||r.date;return `<tr><td>${bn(+d.slice(8))}</td><td class="l">${e(r.cname)}</td><td class="l" style="white-space:normal">${e(r.ctext)}</td></tr>`}).join('')||'<tr><td colspan="3">—</td></tr>'}</table></div></div>`}
 function vRepA(){
-  const R=[...S.reports].sort((a,b)=>b.date.localeCompare(a.date));
+  const R=[...S.reports];
   return `<div class="card"><label>সদস্য খুঁজুন (মন্তব্য করতে নামে চাপুন)</label><input id="aq" placeholder="নাম লিখে খুঁজুন…" oninput="aList()"><div id="al" style="margin-top:8px"></div></div><div id="ap"></div>
   <h2>দৈনিক রিপোর্ট এন্ট্রি তালিকা</h2><p class="mu">এডমিন রিপোর্ট এন্ট্রি বা এডিট করতে পারেন না।</p><div class="card tw"><table><tr><th>তারিখ</th><th>নাম</th>${F.map(f=>`<th>${f[3]}</th>`).join('')}${W.map(w=>`<th>${w[2]}</th>`).join('')}<th>কাজ</th></tr>
   ${R.map(r=>`<tr><td>${fd(r.date)}</td><td class="l">${e(mem(r.mid).name)}</td>${F.map(([k,,t])=>`<td>${t=='c'?(r[k]?'✓':'–'):bn(rv(r,k)||0)}</td>`).join('')}${W.map(w=>`<td>${bn(r[w[0]]||0)}</td>`).join('')}<td><button class="s d" onclick="del('r','${r.id}')">${delK=='r'+r.id?'নিশ্চিত?':'ডিলেট'}</button></td></tr>`).join('')||'<tr><td colspan="30">কোনো এন্ট্রি নেই</td></tr>'}</table></div>`}

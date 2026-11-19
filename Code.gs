@@ -8,7 +8,7 @@ const SH={Members:['id','name','mobile','branch','pass','duty'],
   MyWork:['id','mid','name','date'].concat(WF),
   Targets:['mid','type','idx','name','enroll','contact'],
   Config:['key','value']};
-const CK=['org','addr','title','logo'];
+const CK=['org','addr','title','note','logo'];
 const cfg=()=>{const o={};rows('Config').forEach(r=>o[r.key]=r.value);return o};
 const TYPES={d:5,k:4,s:3};
 
