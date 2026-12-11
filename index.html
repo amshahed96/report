@@ -51,13 +51,14 @@ textarea{width:100%;padding:7px 9px;border:1px solid var(--bd);border-radius:8px
 .lc{width:100%;max-width:400px;background:var(--card);border-radius:20px;padding:30px 26px 22px;box-shadow:0 20px 50px #0004;text-align:center;margin:auto}
 .lo{width:80px;height:80px;border-radius:50%;margin:0 auto 14px;background:var(--card);border:3px solid var(--pr);display:flex;align-items:center;justify-content:center;font-size:56px;overflow:hidden}
 .lo img{width:100%;height:100%;object-fit:cover;display:blockobject-fit:contain}
-.lc h1{font-size:22px;margin:0 0 2px}.lc .sb{color:var(--mu);font-size:13.5px;margin-bottom:20px}
+.lc h1{font-size:22px;margin:0 0 2px}.lc .rg{background:none;border:0;padding:4px 8px;margin-top:12px;color:var(--pr);font-weight:700;text-decoration:underline}.lc .sb{color:var(--mu);font-size:13.5px;margin-bottom:20px}
 .lc form{text-align:left}.lc label{font-weight:600;color:var(--tx);margin:12px 0 5px}
 .f{position:relative}.f i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-style:normal;opacity:.7}
 .f input,.f select{height:46px;padding-left:40px;border-radius:12px;font-size:15px}
 .f .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:transparent;border:0;padding:8px 10px;font-size:16px;color:var(--mu)}
 .lb{width:100%;height:48px;margin-top:20px;border-radius:12px;font-size:16px;font-weight:700;background:linear-gradient(135deg,#0f7a4f,#17a46c);border:0;color:#fff;box-shadow:0 6px 16px #0f7a4f55}
 .lb:disabled{opacity:.7}.lc .ft{margin-top:18px;font-size:12px;color:var(--mu);border-top:1px solid var(--bd);padding-top:12px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.cal .wd{font-size:12.5px;color:var(--mu);font-weight:700}.cal .dy{border:1px solid var(--bd);border-radius:8px;padding:8px 0}.cal .dy.ok{background:var(--pr);border-color:var(--pr);color:var(--prt);font-weight:700}.cal .dy.now{outline:2px solid var(--tx);outline-offset:1px}
 body.printing{background:#fff!important;color:#000!important}
 @media print{html,body,#pr{background:#fff!important;color:#000!important}#pr th,#pr td{background:#fff!important;color:#000!important}#pr th{font-weight:700}}
 </style><style id="pg"></style></head><body>
@@ -85,7 +86,7 @@ const cmo=(mid,ym,t)=>TS(mid,t).reduce((a,x)=>a+(x.n?(x.c||[]).filter(d=>d.start
 const rv=(r,k)=>AUTO[k]?cnt(r.mid,r.date,AUTO[k]):r[k];
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.remove('hide');setTimeout(()=>t.classList.add('hide'),2500)};
 const API='https://script.google.com/macros/s/AKfycbyDj7m11TM2p-4DzFujuO1AlSZFas2au8sonXhHy9E7SNXq2CInDi-ZUt9Hq_W_EE_r/exec';
-let CR=null,NAMES=[];
+let CR=null,NAMES=[],REG=false;
 async function api(a,x={},q){
   if(API.startsWith('PASTE')){toast('index.html এ Apps Script URL বসান');return null}
   try{const r=await fetch(API,{method:'POST',body:JSON.stringify({a,u:CR&&CR.u,p:CR&&CR.p,...x})});const j=await r.json();if(!j.ok){if(!q)toast(j.err||'ত্রুটি');return null}return j}
@@ -94,7 +95,7 @@ let NL=false;
 function cacheLoad(){try{const j=JSON.parse(localStorage.getItem('rpt_boot'));if(j){NAMES=j.names||[];S.cfg=j.cfg||{};NL=true}}catch(x){}}
 async function load(){const j=await api('names',{},true);if(!j)return;NAMES=j.names;S.cfg=j.cfg||{};NL=true;
   try{localStorage.setItem('rpt_boot',JSON.stringify({names:NAMES,cfg:S.cfg}))}catch(x){}
-  if(!U){const f=document.activeElement&&document.activeElement.id,u=$('lu'),p=$('lp'),sel=u&&u.value,pw=p?p.value:'';render();if($('lu')){$('lu').value=sel||'admin';$('lp').value=pw;if(f&&$(f))$(f).focus()}}}
+  if(!U&&!REG){const f=document.activeElement&&document.activeElement.id,u=$('lu'),p=$('lp'),sel=u&&u.value,pw=p?p.value:'';render();if($('lu')){$('lu').value=sel||'admin';$('lp').value=pw;if(f&&$(f))$(f).focus()}}}
 async function refresh(){const j=await api('data');if(j){S.members=j.members;S.reports=j.reports;S.targets=j.targets;S.comments=j.comments||[];S.cfg=j.cfg||{}}render()}
 const mem=id=>S.members.find(m=>m.id==id)||{name:'(মুছে ফেলা)',mobile:'',branch:''};
 const scope=()=>U.admin?S.reports:S.reports.filter(r=>r.mid==U.id);
@@ -106,21 +107,45 @@ function logout(){U=null;CR=null;S={members:[],targets:{},reports:[],comments:[]
 function hd(){const c=S.cfg||{};return (c.logo?`<img src="${c.logo}" style="height:34px;vertical-align:middle;margin-right:8px">`:'')+e(c.org||'দৈনিক রিপোর্ট ব্যবস্থাপনা')}
 function render(){
   const A=$('app');
+  if(!U&&REG){A.innerHTML=vReg();return}
   if(!U){const c=S.cfg||{};A.innerHTML=`<div class="lg"><div class="lc"><div class="lo">${c.logo?`<img src="${c.logo}" alt="">`:'📖'}</div><h1>${e(c.org||'দৈনিক রিপোর্ট ব্যবস্থাপনা')}</h1><div class="sb">${c.org?'দৈনিক রিপোর্ট ব্যবস্থাপনা · ':''}অ্যাকাউন্টে প্রবেশ করুন</div>
   <form onsubmit="event.preventDefault();login()"><label for="lu">ইউজার</label><div class="f"><i>👤</i><select id="lu"><option value="admin">এডমিন</option>${NAMES.map(m=>`<option value="${m.id}">${e(m.name)}</option>`).join('')}</select></div>${NL?'':'<div class="mu" style="margin-top:4px">সদস্য তালিকা লোড হচ্ছে…</div>'}
   <label for="lp">পাসওয়ার্ড</label><div class="f"><i>🔒</i><input id="lp" type="password" placeholder="পাসওয়ার্ড লিখুন" autocomplete="current-password"><button type="button" class="eye" aria-label="দেখুন" onclick="const p=$('lp');p.type=p.type=='password'?'text':'password'">👁</button></div>
-  <button id="lb" class="lb" type="submit">লগইন করুন</button></form><div class="ft">নিরাপদ লগইন · শুধু অনুমোদিত সদস্যদের জন্য</div></div></div>`;return}
+  <button id="lb" class="lb" type="submit">লগইন করুন</button></form><button type="button" class="rg" onclick="REG=true;render()">রেজিস্ট্রেশন</button><div class="ft">নিরাপদ লগইন · শুধু অনুমোদিত সদস্যদের জন্য</div></div></div>`;return}
   const M=[['dash','ড্যাশবোর্ড'],['rep','রিপোর্ট'],...(U.admin?[['mem','সদস্য এন্ট্রি']]:[]),['tar','টার্গেট'],['prt','রিপোর্ট প্রিন্ট'],['det','রিপোর্ট ডিটেইলস'],...(U.admin?[['set','ব্যবস্থাপনা']]:[])];
   A.innerHTML=`<header style="justify-content:flex-start;gap:10px"><button class="ic" onclick="toggleM()" aria-label="মেনু"><span class="d">☰</span><span class="m">⋮</span></button><h1>${hd()}</h1></header><div id="dr" class="hide"><div class="ov" onclick="toggleM()"></div><aside><b>${U.admin?'এডমিন':e(U.name)}</b>${M.map(([k,n])=>`<button class="mi ${tab==k?'on':''}" onclick="go('${k}')">${n}</button>`).join('')}<button class="mi" onclick="logout()">লগআউট</button></aside></div><div id="v"></div>`;
   $('v').innerHTML=({dash:vDash,rep:vRep,mem:vMem,tar:vTar,prt:vPrt,det:vDet,set:vSet})[tab]();
   if(tab=='rep'){if(U.admin){aList();aPanel()}else onMem()}if(tab=='tar'){tFill();tList()}}
+const mFields=m=>`<div class="g"><div><label>নাম</label><input id="m_n" value="${e(m.name)}"></div><div><label>মোবাইল নং</label><input id="m_p" inputmode="numeric" value="${e(m.mobile)}"></div><div><label>শাখা</label><input id="m_b" value="${e(m.branch)}"></div><div><label>বর্তমান দায়িত্ব</label><input id="m_d" value="${e(m.duty)}"></div><div><label>লগইন পাসওয়ার্ড</label><input id="m_w" value="${e(m.pass)}"></div></div>`;
+function vReg(){
+  return `<header><h1>${hd()}</h1></header><h2>সদস্য এন্ট্রি ফরম</h2><div class="card">${mFields({})}
+  <p><button id="gb" onclick="register()">সংরক্ষণ করুন</button> <button class="o" onclick="REG=false;render()">বাতিল</button></p></div>`}
+async function register(){
+  const v=id=>$(id).value.trim();
+  let p=v('m_p').replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/[\s-]/g,'').replace(/^(\+?88)/,'');if(p&&!p.startsWith('0'))p='0'+p;
+  const m={name:v('m_n'),mobile:p,branch:v('m_b'),duty:v('m_d'),pass:v('m_w')};
+  if(!m.name||!m.pass)return toast('নাম ও পাসওয়ার্ড দিন');
+  if(!/^01\d{9}$/.test(p))return toast('সঠিক মোবাইল নং দিন (১১ ডিজিট)');
+  const b=$('gb');b.disabled=true;b.textContent='অপেক্ষা করুন…';
+  const j=await api('register',{m});
+  if(!j){b.disabled=false;b.textContent='সংরক্ষণ করুন';return}
+  NAMES.push({id:j.id,name:j.name});REG=false;
+  try{localStorage.setItem('rpt_boot',JSON.stringify({names:NAMES,cfg:S.cfg}))}catch(x){}
+  render();$('lu').value=j.id;toast('রেজিস্ট্রেশন সম্পন্ন হয়েছে, এখন লগইন করুন')}
 async function login(){const b=$('lb');b.disabled=true;b.textContent='অপেক্ষা করুন…';const u=$('lu').value;CR={u,p:$('lp').value};const j=await api('data');if(!j){CR=null;b.disabled=false;b.textContent='লগইন করুন';return}
   S.members=j.members;S.reports=j.reports;S.targets=j.targets;S.comments=j.comments||[];S.cfg=j.cfg||{};
   U=u=='admin'?{admin:true}:{admin:false,id:u,name:(NAMES.find(n=>n.id==u)||{}).name};tab='dash';render()}
+function vCal(R){
+  const t=today(),ym=t.slice(0,7),y=+t.slice(0,4),mo=+t.slice(5,7)-1;
+  const nd=new Date(y,mo+1,0).getDate(),off=(new Date(y,mo,1).getDay()+1)%7; // সপ্তাহ শনিবার থেকে শুরু
+  const done=new Set(R.map(r=>r.date).filter(d=>d.startsWith(ym)));
+  let h=['শনি','রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র'].map(w=>`<div class="wd">${w}</div>`).join('')+'<div></div>'.repeat(off);
+  for(let d=1;d<=nd;d++){const dt=ym+'-'+pad(d),ok=done.has(dt);h+=`<div class="dy${ok?' ok':''}${dt==t?' now':''}" title="${fd(dt)}${ok?' — রিপোর্ট এন্ট্রি হয়েছে':''}">${bn(d)}</div>`}
+  return `<div class="card" style="max-width:520px"><h2 style="margin-top:0">${MN[mo]} ${bn(y)}</h2><div class="cal">${h}</div><p class="mu" style="margin-bottom:0">সবুজ তারিখ = রিপোর্ট এন্ট্রি হয়েছে (${bn(done.size)} দিন)</p></div>`}
 function vDash(){
   const lim=new Date();lim.setDate(lim.getDate()-6);const L=lim.getFullYear()+'-'+String(lim.getMonth()+1).padStart(2,'0')+'-'+String(lim.getDate()).padStart(2,'0');
   if(!U.admin){const R=scope(),ym=today().slice(0,7);const last=R.map(r=>r.date).sort().pop();
-    return `<div class="g"><div class="card st"><b>${bn(R.length)}</b>মোট রিপোর্ট</div><div class="card st"><b>${bn(R.filter(r=>r.date.startsWith(ym)).length)}</b>এ মাসের রিপোর্ট</div><div class="card st"><b style="font-size:20px">${fd(last)}</b>সর্বশেষ রিপোর্ট</div></div>`}
+    return `<div class="g"><div class="card st"><b>${bn(R.length)}</b>মোট রিপোর্ট</div><div class="card st"><b>${bn(R.filter(r=>r.date.startsWith(ym)).length)}</b>এ মাসের রিপোর্ট</div><div class="card st"><b style="font-size:20px">${fd(last)}</b>সর্বশেষ রিপোর্ট</div></div>${vCal(R)}`}
   const rows=S.members.map(m=>{const rs=S.reports.filter(r=>r.mid==m.id);const last=rs.map(r=>r.date).sort().pop();return{m,last,reg:!!last&&last>=L}});
   const reg=rows.filter(x=>x.reg).length;
   return `<div class="g"><div class="card st"><b>${bn(rows.length)}</b>মোট সদস্য</div><div class="card st"><b>${bn(reg)}</b>নিয়মিত ব্যবহারকারী</div><div class="card st"><b>${bn(rows.length-reg)}</b>অনিয়মিত ব্যবহারকারী</div></div><p class="mu">নিয়মিত = গত ৭ দিনের মধ্যে অন্তত একটি রিপোর্ট দিয়েছেন।</p><div class="card tw"><table><tr><th>নাম</th><th>শাখা</th><th>সর্বশেষ রিপোর্ট</th><th>অবস্থা</th></tr>${rows.map(x=>`<tr><td class="l">${e(x.m.name)}</td><td>${e(x.m.branch)}</td><td>${fd(x.last)}</td><td>${x.reg?'নিয়মিত':'অনিয়মিত'}</td></tr>`).join('')||'<tr><td colspan="4">কোনো সদস্য নেই</td></tr>'}</table></div>`}
@@ -167,7 +192,7 @@ function del(k,id){if(delK!=k+id){delK=k+id;render();return}delK=null;
 function vMem(){
   const m=editM&&S.members.find(x=>x.id==editM)||{};
   return `<button onclick="openM=!openM;if(!openM)editM=null;render()">${openM?'ফরম বন্ধ করুন':'+ সদস্য এন্ট্রি ফরম'}</button>
-  <div class="card ${openM?'':'hide'}" style="margin-top:10px"><div class="g"><div><label>নাম</label><input id="m_n" value="${e(m.name)}"></div><div><label>মোবাইল নং</label><input id="m_p" inputmode="numeric" value="${e(m.mobile)}"></div><div><label>শাখা</label><input id="m_b" value="${e(m.branch)}"></div><div><label>বর্তমান দায়িত্ব</label><input id="m_d" value="${e(m.duty)}"></div><div><label>লগইন পাসওয়ার্ড</label><input id="m_w" value="${e(m.pass)}"></div></div>
+  <div class="card ${openM?'':'hide'}" style="margin-top:10px">${mFields(m)}
   <p><button onclick="saveM()">${editM?'আপডেট করুন':'সংরক্ষণ করুন'}</button> ${editM?'<button class="o" onclick="editM=null;render()">বাতিল</button>':''}</p></div>
   <h2>সকল সদস্য</h2><div class="card tw"><table><tr><th>নাম</th><th>মোবাইল</th><th>শাখা</th><th>বর্তমান দায়িত্ব</th><th>পাসওয়ার্ড</th><th>কাজ</th></tr>${S.members.map(m=>`<tr><td class="l">${e(m.name)}</td><td>${bn(e(m.mobile))}</td><td>${e(m.branch)}</td><td>${e(m.duty)}</td><td>${e(m.pass)}</td><td><button class="s o" onclick="editM='${m.id}';openM=true;render();window.scrollTo(0,0)">এডিট</button> <button class="s d" onclick="del('m','${m.id}')">${delK=='m'+m.id?'নিশ্চিত? (সব তথ্য মুছবে)':'ডিলেট'}</button></td></tr>`).join('')||'<tr><td colspan="6">কোনো সদস্য নেই</td></tr>'}</table></div>
   <div class="card"><label>এডমিন পাসওয়ার্ড পরিবর্তন</label><div class="tg"><input id="ap" placeholder="নতুন পাসওয়ার্ড"><button onclick="{const np=$('ap').value;if(np)api('adminPass',{np}).then(j=>{if(j){CR.p=np;toast('পরিবর্তিত হয়েছে');$('ap').value=''}})}">পরিবর্তন</button></div></div>`}

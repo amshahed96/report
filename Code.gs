@@ -51,8 +51,21 @@ function saveTargets(mid,T){
     list.push({mid,type:t,idx:i,name:x.n||'',enroll:x.e||'',contact:Array.isArray(x.c)?x.c.join(','):(x.c||'')})}});
   put('Targets',list)}
 
+// শুধু নতুন সদস্য যোগ করে; পুরনো কোনো তথ্য বদলাতে বা দেখাতে পারে না
+function register(m){
+  const t=k=>String(m[k]||'').trim().slice(0,100);
+  const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:t('name'),mobile:t('mobile'),branch:t('branch'),pass:t('pass'),duty:t('duty')};
+  if(!o.name||!o.pass)return{ok:false,err:'নাম ও পাসওয়ার্ড দিন'};
+  if(!/^0\d{10}$/.test(o.mobile))return{ok:false,err:'সঠিক ১১ সংখ্যার মোবাইল নং দিন'};
+  if([o.name,o.branch,o.pass,o.duty].some(v=>/^[=+]/.test(v)))return{ok:false,err:'কোনো ঘর = বা + দিয়ে শুরু করা যাবে না'};
+  const list=rows('Members');
+  if(list.some(r=>r.mobile==o.mobile))return{ok:false,err:'এই মোবাইল নং দিয়ে আগেই রেজিস্ট্রেশন করা হয়েছে'};
+  list.push(o);put('Members',list);
+  return{ok:true,id:o.id,name:o.name}}
+
 function handle(q){
   if(q.a=='names')return{ok:true,names:rows('Members').map(m=>({id:m.id,name:m.name})),cfg:cfg()};
+  if(q.a=='register')return register(q.m||{}); // লগইন ছাড়াই নতুন সদস্য রেজিস্ট্রেশন
   const bad={ok:false,err:'ভুল ইউজার/পাসওয়ার্ড'},adm=q.u=='admin';let me=null;
   if(adm){if(q.p!=adminPass())return bad}
   else{me=rows('Members').find(m=>m.id==q.u);if(!me||me.pass!=q.p)return bad}
